@@ -1,0 +1,1417 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Calculadora de Área — Contorno Real</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --bg:        #0c0c0c;
+  --surface:   #121212;
+  --surface2:  #181818;
+  --surface3:  #1f1f1f;
+  --border:    #242424;
+  --border2:   #2e2e2e;
+  --text:      #e2e2e2;
+  --text2:     #787878;
+  --text3:     #3e3e3e;
+  --white:     #ffffff;
+  --blue:      #2563eb;
+  --blue-dim:  rgba(37,99,235,.07);
+  --blue-border:rgba(37,99,235,.22);
+  --green:     #16a34a;
+  --green-dim: rgba(22,163,74,.06);
+  --green-border:rgba(22,163,74,.2);
+  --amber:     #b45309;
+  --amber-dim: rgba(180,83,9,.06);
+  --amber-border:rgba(180,83,9,.2);
+  --red:       #dc2626;
+  --red-dim:   rgba(220,38,38,.06);
+  --red-border:rgba(220,38,38,.2);
+  --r:    6px;
+  --r-sm: 4px;
+  --sans:'Inter',system-ui,sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,monospace;
+  --shadow-sm:0 1px 3px rgba(0,0,0,.4);
+  --shadow:   0 4px 16px rgba(0,0,0,.5);
+  --shadow-lg:0 16px 48px rgba(0,0,0,.7);
+}
+
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--sans);
+  font-size:14px;
+  line-height:1.55;
+  min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+}
+
+/* HEADER */
+.header{
+  position:sticky;top:0;z-index:200;
+  background:rgba(12,12,12,.97);
+  border-bottom:1px solid var(--border);
+  padding:0 28px;height:54px;
+  display:flex;align-items:center;gap:16px;
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+}
+.logo-icon{
+  width:30px;height:30px;border-radius:var(--r-sm);
+  background:var(--blue);
+  display:grid;place-items:center;
+  font-size:14px;flex-shrink:0;
+}
+.logo-name{
+  font-size:13px;font-weight:600;color:var(--white);
+  letter-spacing:-.25px;line-height:1.2;
+}
+.logo-desc{
+  font-size:10px;color:var(--text3);font-weight:400;
+  letter-spacing:.2px;margin-top:1px;
+}
+.hsp{flex:1}
+.header-badge{
+  font-size:10px;font-weight:500;color:var(--text2);
+  border:1px solid var(--border2);
+  padding:3px 10px;border-radius:var(--r-sm);
+  font-family:var(--mono);letter-spacing:.3px;
+  background:var(--surface);
+}
+
+/* PAGE */
+.page{max-width:600px;margin:0 auto;padding:36px 20px 100px}
+
+/* SECTION */
+.section{margin-bottom:24px}
+.section-label{
+  font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:1.8px;
+  color:var(--text3);margin-bottom:12px;
+  display:flex;align-items:center;gap:12px;font-family:var(--mono);
+}
+.section-label::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* UPLOAD ZONE */
+.upload-zone{
+  border:1px dashed var(--border2);border-radius:var(--r);
+  padding:52px 28px;text-align:center;cursor:pointer;position:relative;
+  transition:border-color .18s,background .18s;background:var(--surface);
+}
+.upload-zone:hover,.upload-zone.over{
+  border-color:var(--blue);border-style:solid;background:var(--blue-dim);
+}
+.upload-zone input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.up-icon{font-size:28px;margin-bottom:14px;opacity:.55;display:block}
+.up-title{font-size:15px;font-weight:600;color:var(--white);margin-bottom:6px;letter-spacing:-.3px}
+.up-sub{font-size:12px;color:var(--text2);line-height:1.7;max-width:320px;margin:0 auto 18px;font-weight:400}
+.up-formats{display:flex;gap:5px;justify-content:center;flex-wrap:wrap}
+.fmt-tag{
+  font-size:9px;font-family:var(--mono);font-weight:500;
+  padding:2px 8px;border-radius:var(--r-sm);
+  border:1px solid var(--border2);color:var(--text3);
+  background:var(--surface2);letter-spacing:.4px;text-transform:uppercase;
+}
+.up-tip{
+  margin-top:14px;font-size:10px;color:var(--text2);
+  font-family:var(--mono);letter-spacing:.2px;display:block;
+}
+
+/* PIPELINE */
+#pipeline{display:none}
+
+/* IMG PANEL */
+.img-panel{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--r);overflow:hidden;margin-bottom:8px;
+  box-shadow:var(--shadow-sm);
+}
+.img-toolbar{
+  padding:9px 14px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:10px;background:var(--surface2);
+}
+.img-tl{font-size:10px;font-weight:500;color:var(--text2);text-transform:uppercase;letter-spacing:1.4px;font-family:var(--mono)}
+.img-badge{font-size:9px;font-family:var(--mono);color:var(--text3);margin-left:auto;letter-spacing:.3px}
+.contour-tag{
+  font-size:9px;font-weight:500;padding:2px 8px;border-radius:var(--r-sm);
+  border:1px solid var(--blue-border);color:var(--blue);
+  background:var(--blue-dim);letter-spacing:.4px;text-transform:uppercase;font-family:var(--mono);
+}
+.img-canvas-wrap{
+  position:relative;display:flex;justify-content:center;align-items:center;
+  background:#080808;min-height:80px;
+}
+.img-stack{position:relative;display:inline-block;line-height:0}
+#imgC{display:block;max-width:100%;max-height:56vh}
+#selC{position:absolute;top:0;left:0;touch-action:none;cursor:crosshair}
+
+/* LOADING */
+.ld{
+  position:absolute;inset:0;background:rgba(8,8,8,.93);backdrop-filter:blur(6px);
+  display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:10;
+}
+.ld.show{display:flex}
+.spinner{
+  width:26px;height:26px;border:1.5px solid var(--border2);
+  border-top-color:var(--text2);border-radius:50%;animation:spin .75s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ld-msg{font-size:10px;color:var(--text3);font-family:var(--mono);letter-spacing:.5px}
+.ld-bar{width:120px;height:1px;background:var(--border);overflow:hidden}
+.ld-fill{height:100%;background:var(--blue);width:0%;transition:width .35s ease}
+
+/* SEL ACTIONS */
+.sel-actions{
+  padding:9px 14px;border-top:1px solid var(--border);
+  display:none;align-items:center;gap:8px;flex-wrap:wrap;background:var(--surface2);
+}
+.sel-actions.show{display:flex}
+.sel-pill{
+  font-size:9px;font-weight:500;padding:2px 8px;border-radius:var(--r-sm);
+  background:var(--surface3);border:1px solid var(--border2);
+  color:var(--text2);font-family:var(--mono);letter-spacing:.3px;
+}
+.sel-clear{
+  margin-left:auto;font-size:9px;font-weight:500;
+  padding:2px 10px;border-radius:var(--r-sm);cursor:pointer;
+  border:1px solid var(--border2);background:transparent;color:var(--text2);
+  transition:border-color .15s,color .15s;font-family:var(--mono);letter-spacing:.3px;
+}
+.sel-clear:hover{border-color:var(--red-border);color:var(--red)}
+
+/* ALERTS */
+.alert-strip{
+  border-radius:var(--r-sm);padding:10px 14px;
+  margin-bottom:10px;font-size:11px;line-height:1.65;display:none;font-family:var(--mono);
+}
+.alert-strip.show{display:block}
+.alert-strip.success{background:var(--green-dim);border:1px solid var(--green-border);color:var(--green)}
+.alert-strip.warning{background:var(--amber-dim);border:1px solid var(--amber-border);color:var(--amber)}
+.alert-strip.danger{background:var(--red-dim);border:1px solid var(--red-border);color:var(--red)}
+.alert-title{font-weight:500;margin-bottom:4px;font-size:11px}
+.alert-body{font-size:10px;opacity:.85}
+.alert-body ul{margin-left:14px;margin-top:3px}
+.alert-body li{margin-bottom:2px}
+
+/* DETECT PILL */
+.detect-pill{
+  display:none;align-items:center;gap:10px;
+  padding:9px 14px;margin-bottom:10px;
+  background:var(--green-dim);border:1px solid var(--green-border);
+  border-radius:var(--r-sm);font-size:11px;color:var(--green);font-family:var(--mono);
+}
+.detect-pill.show{display:flex}
+.detect-pill strong{font-weight:500}
+.detect-pill .dp-note{font-size:9px;opacity:.55;margin-left:2px;letter-spacing:.3px}
+
+/* SIZE PANEL */
+.size-panel{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--r);overflow:hidden;margin-bottom:12px;box-shadow:var(--shadow-sm);
+}
+.panel-header{
+  padding:12px 16px;border-bottom:1px solid var(--border);
+  background:var(--surface2);display:flex;align-items:center;gap:10px;
+}
+.panel-header-icon{font-size:13px;opacity:.5}
+.panel-header-title{font-size:12px;font-weight:600;color:var(--white);letter-spacing:-.15px}
+.panel-header-sub{font-size:9px;color:var(--text3);margin-left:auto;font-family:var(--mono);letter-spacing:.3px;text-transform:uppercase}
+.panel-body{padding:18px}
+
+/* PRESETS */
+.presets-grid{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:18px}
+.preset{
+  padding:4px 11px;border-radius:var(--r-sm);
+  border:1px solid var(--border2);background:var(--surface2);
+  font-family:var(--mono);font-size:10px;font-weight:400;
+  color:var(--text2);cursor:pointer;
+  transition:border-color .15s,color .15s,background .15s;letter-spacing:.2px;
+}
+.preset:hover{border-color:var(--blue-border);color:var(--blue);background:var(--blue-dim)}
+.preset.on{border-color:var(--blue);color:var(--blue);background:var(--blue-dim)}
+.preset:active{opacity:.7}
+
+/* MODE TABS */
+.mode-tabs{
+  display:flex;border:1px solid var(--border);
+  border-radius:var(--r-sm);overflow:hidden;
+  margin-bottom:18px;background:var(--surface2);
+}
+.mode-tab{
+  flex:1;padding:9px 6px;border:none;background:transparent;
+  font-family:var(--sans);font-size:11px;font-weight:500;
+  color:var(--text3);cursor:pointer;
+  transition:color .15s,background .15s;
+  border-right:1px solid var(--border);text-align:center;
+}
+.mode-tab:last-child{border-right:none}
+.mode-tab .mt-name{display:block;font-size:12px;font-weight:600;color:inherit;letter-spacing:-.1px}
+.mode-tab .mt-sub{display:block;font-size:9px;color:var(--text3);margin-top:2px;font-family:var(--mono);letter-spacing:.2px}
+.mode-tab.on{background:var(--surface3);color:var(--white)}
+.mode-tab.on .mt-name{color:var(--white)}
+.mode-tab:hover:not(.on){color:var(--text2)}
+
+/* INPUTS */
+.inputs-row{display:flex;gap:10px;align-items:flex-end}
+.inp-field{flex:1}
+.inp-field label{
+  display:block;font-size:9px;font-weight:500;
+  text-transform:uppercase;letter-spacing:1.5px;
+  color:var(--text3);margin-bottom:5px;font-family:var(--mono);
+}
+.inp-wrap{
+  display:flex;align-items:center;
+  border:1px solid var(--border2);border-radius:var(--r-sm);
+  background:var(--surface2);overflow:hidden;
+  transition:border-color .15s,box-shadow .15s;
+}
+.inp-wrap:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.1)}
+.inp-wrap input{
+  flex:1;border:none;background:transparent;
+  padding:10px 12px;font-family:var(--mono);
+  font-size:22px;font-weight:400;color:var(--white);
+  outline:none;width:0;min-width:0;
+}
+.inp-wrap input::placeholder{color:var(--text3);font-size:18px;font-weight:300}
+.inp-unit{
+  padding:0 12px;font-size:10px;font-weight:500;
+  font-family:var(--mono);color:var(--text3);
+  border-left:1px solid var(--border);
+  height:46px;display:flex;align-items:center;
+  background:var(--surface3);letter-spacing:.5px;
+}
+.inp-sep{
+  font-size:20px;font-weight:300;color:var(--text3);
+  align-self:flex-end;padding-bottom:10px;flex-shrink:0;font-family:var(--mono);
+}
+
+/* CALC BTN */
+.calc-btn{
+  width:100%;padding:13px;border-radius:var(--r);border:none;
+  background:var(--blue);color:#fff;
+  font-family:var(--sans);font-size:13px;font-weight:600;
+  cursor:pointer;transition:opacity .18s,transform .12s,box-shadow .18s;
+  letter-spacing:.3px;margin-bottom:12px;display:none;
+  box-shadow:0 2px 12px rgba(37,99,235,.28);
+}
+.calc-btn.show{display:block}
+.calc-btn:hover{opacity:.9;box-shadow:0 4px 20px rgba(37,99,235,.42)}
+.calc-btn:active{transform:translateY(1px);opacity:.85}
+
+/* RESULT PANEL */
+.result-panel{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--r);overflow:hidden;margin-bottom:12px;display:none;
+  box-shadow:var(--shadow);
+}
+.result-panel.show{display:block;animation:fadeUp .3s cubic-bezier(.2,0,.0,1)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+.rp-header{
+  background:var(--surface2);padding:26px 22px 22px;
+  border-bottom:1px solid var(--border);position:relative;overflow:hidden;
+}
+.rp-header::before{
+  content:'';position:absolute;left:0;top:0;bottom:0;
+  width:2px;background:var(--blue);
+}
+.rp-tag{
+  font-size:9px;font-weight:500;letter-spacing:2px;
+  text-transform:uppercase;color:var(--text3);margin-bottom:12px;font-family:var(--mono);
+}
+.rp-main{
+  font-family:var(--mono);font-size:clamp(36px,9vw,56px);
+  font-weight:400;letter-spacing:-1.5px;color:var(--white);line-height:1;
+  display:flex;align-items:baseline;gap:8px;
+}
+.rp-unit{font-size:18px;font-weight:300;color:var(--text3)}
+.rp-sub{font-size:10px;color:var(--text3);margin-top:10px;font-family:var(--mono);letter-spacing:.3px}
+
+.rp-two{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--border)}
+.rp-col{padding:14px 18px;border-right:1px solid var(--border)}
+.rp-col:last-child{border-right:none}
+.rp-col-label{font-size:9px;font-weight:500;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);margin-bottom:7px;font-family:var(--mono)}
+.rp-col-val{font-family:var(--mono);font-size:clamp(16px,3.5vw,22px);font-weight:400;color:var(--white);line-height:1;word-break:break-all}
+.rp-col-unit{font-size:12px;font-weight:300;color:var(--text3)}
+.rp-col-note{font-size:9px;color:var(--text3);margin-top:5px;font-family:var(--mono)}
+
+.rp-six{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--border)}
+.rp-cell{padding:10px 14px;border-right:1px solid var(--border)}
+.rp-cell:last-child{border-right:none}
+.rp-cell-v{font-family:var(--mono);font-size:10px;font-weight:500;color:var(--text);margin-bottom:3px;word-break:break-all}
+.rp-cell-l{font-size:8px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;font-family:var(--mono)}
+
+/* CONFIDENCE */
+.rp-confidence{padding:12px 18px;border-top:1px solid var(--border);background:var(--surface)}
+.conf-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.conf-label{font-size:9px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:1.5px;font-family:var(--mono)}
+.conf-score{font-size:10px;font-family:var(--mono);font-weight:500}
+.conf-track{height:2px;background:var(--border2);border-radius:1px;overflow:hidden;margin-bottom:7px}
+.conf-fill{height:100%;border-radius:1px;transition:width .8s cubic-bezier(.4,0,.2,1)}
+.conf-desc{font-size:9px;color:var(--text3);font-family:var(--mono);letter-spacing:.2px}
+
+/* FORMULA PANEL */
+.formula-panel{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--r);overflow:hidden;margin-bottom:12px;display:none;
+}
+.formula-panel.show{display:block}
+.fp-header{padding:10px 16px;border-bottom:1px solid var(--border);background:var(--surface2)}
+.fp-title{font-size:9px;font-weight:500;text-transform:uppercase;letter-spacing:2px;color:var(--text3);font-family:var(--mono)}
+.fp-body{padding:16px}
+
+.code-block{
+  background:var(--bg);border:1px solid var(--border);border-radius:var(--r-sm);
+  padding:14px;font-family:var(--mono);
+  font-size:10px;line-height:2;margin-bottom:14px;
+  white-space:pre-wrap;word-break:break-all;overflow-x:auto;
+}
+.cc{color:var(--text3)}.cv{color:#60a5fa}.co{color:var(--text3)}.cr{color:var(--white);font-weight:500}
+
+.frow{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:7px 0;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:6px;
+}
+.frow:last-child{border-bottom:none}
+.fl{color:var(--text2);font-size:11px;font-family:var(--mono)}
+.fv{font-family:var(--mono);font-size:10px;font-weight:500;color:var(--text);text-align:right}
+.fv.hi{color:var(--white)}
+
+/* RESET */
+.reset-btn{
+  width:100%;padding:11px;border-radius:var(--r-sm);
+  border:1px solid var(--border2);background:transparent;
+  font-family:var(--sans);font-size:12px;font-weight:500;
+  color:var(--text2);cursor:pointer;transition:border-color .15s,color .15s;
+  display:none;letter-spacing:.2px;
+}
+.reset-btn.show{display:block}
+.reset-btn:hover{border-color:var(--text3);color:var(--text)}
+
+/* TOAST */
+.toast{
+  position:fixed;bottom:24px;left:50%;
+  transform:translateX(-50%) translateY(60px);
+  background:var(--surface3);color:var(--text);
+  border:1px solid var(--border2);
+  border-radius:var(--r-sm);padding:9px 18px;
+  font-size:11px;font-weight:500;opacity:0;
+  transition:all .25s cubic-bezier(.34,1.25,.64,1);
+  z-index:9999;pointer-events:none;
+  box-shadow:var(--shadow-lg);white-space:nowrap;
+  font-family:var(--mono);letter-spacing:.2px;
+}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+
+/* CONTOUR OVERLAY */
+#contourOverlay{
+  position:fixed;inset:0;
+  background:rgba(8,8,8,.97);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  z-index:1000;display:none;
+  flex-direction:column;align-items:center;justify-content:center;gap:22px;
+}
+#contourOverlay.show{display:flex;animation:fadeIn .2s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.co-title{
+  font-size:9px;font-weight:500;letter-spacing:2.5px;
+  text-transform:uppercase;color:var(--text2);font-family:var(--mono);
+}
+.co-canvas-wrap{
+  border-radius:var(--r);overflow:hidden;
+  border:1px solid var(--border2);background:#050505;
+  box-shadow:var(--shadow-lg);
+}
+#contourC{display:block;max-width:min(520px,90vw);max-height:60vh}
+.co-status{font-size:10px;color:var(--text3);font-family:var(--mono);letter-spacing:.5px;text-align:center}
+.co-dismiss{
+  padding:10px 28px;border-radius:var(--r-sm);
+  border:1px solid var(--border2);background:var(--surface3);
+  color:var(--white);font-family:var(--sans);
+  font-size:12px;font-weight:600;cursor:pointer;letter-spacing:.3px;
+  transition:background .18s,border-color .18s;
+}
+.co-dismiss:hover{background:var(--surface2);border-color:var(--text3)}
+.co-dismiss:active{background:var(--surface)}
+
+@media(max-width:440px){
+  .rp-two{grid-template-columns:1fr}
+  .rp-col{border-right:none;border-bottom:1px solid var(--border)}
+  .rp-six{grid-template-columns:1fr 1fr}
+  .inputs-row{flex-wrap:wrap}
+}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="logo-icon">◎</div>
+  <div>
+    <div class="logo-name">Calculadora de Área</div>
+    <div class="logo-desc">Contorno real · Pixel → cm²</div>
+  </div>
+  <div class="hsp"></div>
+  <div class="header-badge">Gráfica Pro</div>
+</header>
+
+<main class="page">
+
+  <!-- UPLOAD -->
+  <div class="section">
+    <div class="section-label">01 · Arte</div>
+    <div class="upload-zone" id="uploadZone">
+      <input type="file" id="fileIn" accept="image/*">
+      <div class="up-icon">🎨</div>
+      <div class="up-title">Selecionar arquivo de arte</div>
+      <div class="up-sub">Para cálculo preciso do contorno real, use PNG com fundo transparente. Funciona também com JPG/WEBP.</div>
+      <div class="up-formats">
+        <span class="fmt-tag">PNG</span>
+        <span class="fmt-tag">JPG</span>
+        <span class="fmt-tag">WEBP</span>
+        <span class="fmt-tag">GIF</span>
+      </div>
+      <div class="up-tip">✦ Detecta o contorno exato da forma — não o bounding box</div>
+    </div>
+  </div>
+
+  <!-- PIPELINE -->
+  <div id="pipeline">
+
+    <div class="section">
+      <div class="section-label">Visualização</div>
+
+      <div class="img-panel" id="imgPanel">
+        <div class="img-toolbar">
+          <span class="img-tl">Contorno detectado</span>
+          <span class="contour-tag">◎ Silhueta real</span>
+          <span class="img-badge" id="imgBadge">—</span>
+        </div>
+        <div class="img-canvas-wrap" id="imgCanvasWrap">
+          <div class="img-stack">
+            <canvas id="imgC"></canvas>
+            <canvas id="selC"></canvas>
+          </div>
+          <div class="ld" id="ld">
+            <div class="spinner"></div>
+            <div class="ld-msg" id="ldMsg">Processando…</div>
+            <div class="ld-bar"><div class="ld-fill" id="ldFill"></div></div>
+          </div>
+        </div>
+        <div class="sel-actions" id="selActions">
+          <span style="font-size:10px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.5px">Seleção:</span>
+          <span class="sel-pill" id="selPill">—</span>
+          <span class="sel-pill" id="selPxPill">—</span>
+          <button class="sel-clear" id="clearSelBtn">✕ Remover</button>
+        </div>
+      </div>
+
+      <div class="detect-pill" id="detectPill">
+        <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+        <strong id="detectPx">—</strong> pixels no contorno da forma
+        <span class="dp-note" id="detectNote"></span>
+      </div>
+
+      <div class="alert-strip" id="qualityAlert">
+        <div class="alert-title" id="qaTitle">—</div>
+        <div class="alert-body" id="qaBody">—</div>
+      </div>
+    </div>
+
+    <!-- TAMANHO -->
+    <div class="section">
+      <div class="section-label">02 · Tamanho de impressão</div>
+
+      <div class="size-panel" id="sizePanel">
+        <div class="panel-header">
+          <span class="panel-header-icon">📏</span>
+          <span class="panel-header-title">Tamanho final impresso</span>
+          <span class="panel-header-sub">mantém proporção</span>
+        </div>
+        <div class="panel-body">
+          <div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--text3);margin-bottom:10px">Tamanhos frequentes</div>
+          <div class="presets-grid" id="presets">
+            <button class="preset" data-w="10"  data-h="0">10 cm</button>
+            <button class="preset" data-w="15"  data-h="0">15 cm</button>
+            <button class="preset" data-w="20"  data-h="0">20 cm</button>
+            <button class="preset" data-w="30"  data-h="0">30 cm</button>
+            <button class="preset" data-w="50"  data-h="0">50 cm</button>
+            <button class="preset" data-w="100" data-h="0">100 cm</button>
+            <button class="preset" data-w="200" data-h="0">200 cm</button>
+            <button class="preset" data-w="21"  data-h="29.7">A4</button>
+            <button class="preset" data-w="42"  data-h="59.4">A2</button>
+            <button class="preset" data-w="100" data-h="200">Banner 1×2m</button>
+            <button class="preset" data-w="100" data-h="300">Banner 1×3m</button>
+            <button class="preset" data-w="200" data-h="400">Outdoor 2×4m</button>
+          </div>
+
+          <div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--text3);margin:16px 0 10px">Dimensão de referência</div>
+          <div class="mode-tabs">
+            <button class="mode-tab" id="tabHeight" onclick="setMode('height')">
+              <span class="mt-name">↕ Altura</span>
+              <span class="mt-sub">informar altura</span>
+            </button>
+            <button class="mode-tab" id="tabWidth" onclick="setMode('width')">
+              <span class="mt-name">↔ Largura</span>
+              <span class="mt-sub">informar largura</span>
+            </button>
+            <button class="mode-tab" id="tabBoth" onclick="setMode('both')">
+              <span class="mt-name">⬛ L × A</span>
+              <span class="mt-sub">ambas dimensões</span>
+            </button>
+          </div>
+
+          <div id="inputsArea"></div>
+        </div>
+      </div>
+    </div>
+
+    <button class="calc-btn show" id="calcBtn" onclick="runCalc()">
+      ◎ Calcular área do contorno
+    </button>
+
+    <div class="section" id="resultSection" style="display:none">
+      <div class="section-label">03 · Resultado</div>
+
+      <div class="result-panel show" id="resultPanel">
+        <div class="rp-header">
+          <div class="rp-tag">Área calculada — contorno real</div>
+          <div class="rp-main">
+            <span id="rpMainVal">—</span>
+            <span class="rp-unit" id="rpMainUnit">cm²</span>
+          </div>
+          <div class="rp-sub" id="rpSub">—</div>
+        </div>
+        <div class="rp-two">
+          <div class="rp-col">
+            <div class="rp-col-label">Silhueta real (contorno)</div>
+            <div class="rp-col-val" id="rpReal">—<span class="rp-col-unit"> cm²</span></div>
+            <div class="rp-col-note">Pixels internos × k²</div>
+          </div>
+          <div class="rp-col">
+            <div class="rp-col-label">Bounding box (retângulo)</div>
+            <div class="rp-col-val" id="rpBbox">—<span class="rp-col-unit"> cm²</span></div>
+            <div class="rp-col-note">Área máxima impressa</div>
+          </div>
+        </div>
+        <div class="rp-six">
+          <div class="rp-cell"><div class="rp-cell-v" id="rpPx">—</div><div class="rp-cell-l">Pixels forma</div></div>
+          <div class="rp-cell"><div class="rp-cell-v" id="rpDim">—</div><div class="rp-cell-l">Dimensão impressa</div></div>
+          <div class="rp-cell"><div class="rp-cell-v" id="rpK">—</div><div class="rp-cell-l">k (cm/px)</div></div>
+          <div class="rp-cell"><div class="rp-cell-v" id="rpW">—</div><div class="rp-cell-l">Largura final</div></div>
+          <div class="rp-cell"><div class="rp-cell-v" id="rpH">—</div><div class="rp-cell-l">Altura final</div></div>
+          <div class="rp-cell"><div class="rp-cell-v" id="rpCov">—</div><div class="rp-cell-l">Cobertura</div></div>
+        </div>
+        <div class="rp-confidence">
+          <div class="conf-header">
+            <span class="conf-label">Precisão da detecção</span>
+            <span class="conf-score" id="confScore">—</span>
+          </div>
+          <div class="conf-track"><div class="conf-fill" id="confFill"></div></div>
+          <div class="conf-desc" id="confDesc">—</div>
+        </div>
+      </div>
+
+      <div class="formula-panel show" id="formulaPanel">
+        <div class="fp-header">
+          <span class="fp-title">Memória de cálculo</span>
+        </div>
+        <div class="fp-body">
+          <div class="code-block" id="codeBlock">—</div>
+          <div class="frow"><span class="fl">k — cm por pixel</span><span class="fv" id="f1">—</span></div>
+          <div class="frow"><span class="fl">k² — cm² por pixel</span><span class="fv" id="f2">—</span></div>
+          <div class="frow"><span class="fl">Pixels da forma (contorno)</span><span class="fv" id="f3">—</span></div>
+          <div class="frow"><span class="fl">Área real = pixels × k²</span><span class="fv hi" id="f4">—</span></div>
+          <div class="frow"><span class="fl">Bounding box (px)</span><span class="fv" id="f5">—</span></div>
+          <div class="frow"><span class="fl">Área retângulo = L × A</span><span class="fv hi" id="f6">—</span></div>
+        </div>
+      </div>
+
+      <button class="reset-btn show" id="resetBtn" onclick="resetAll()">↩ Analisar outra imagem</button>
+    </div>
+
+  </div><!-- /pipeline -->
+</main>
+
+<!-- CONTOUR ANIMATION OVERLAY -->
+<div id="contourOverlay">
+  <div class="co-title">◎ Desenhando contorno da forma</div>
+  <div class="co-canvas-wrap">
+    <canvas id="contourC"></canvas>
+  </div>
+  <div class="co-status" id="coStatus">Rastreando silhueta…</div>
+  <button class="co-dismiss" id="coDismiss" onclick="dismissContour()">Ver resultado →</button>
+</div>
+
+<div class="toast" id="toast"></div>
+<canvas id="wkC" style="display:none"></canvas>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+//  CALCULADORA DE ÁREA — Contorno Real
+//  Calcula área da silhueta (não do bounding box)
+//  Animação de traçado do contorno ao calcular
+// ═══════════════════════════════════════════════════════════════
+
+const $ = id => document.getElementById(id);
+
+let S = {
+  loaded: false,
+  imgW: 0, imgH: 0,
+  fullPixCount: 0,
+  fullBbox: null,
+  sel: null,
+  activePixCount: 0,
+  activeBbox: null,
+  mask: null,
+  hasAlpha: false,
+  mode: 'height',
+  contourPoints: [],   // pontos do contorno para animação
+  drag: { on: false, sx: 0, sy: 0, tx: null },
+};
+
+const wkC  = $('wkC'),   wkX = wkC.getContext('2d', {willReadFrequently:true});
+const imgC = $('imgC'),  iX  = imgC.getContext('2d');
+const selC = $('selC'),  sX  = selC.getContext('2d');
+const coC  = $('contourC');
+
+// ── UPLOAD ──────────────────────────────────────────────────────
+const zone = $('uploadZone');
+zone.addEventListener('dragover',  e=>{e.preventDefault();zone.classList.add('over')});
+zone.addEventListener('dragleave', ()=>zone.classList.remove('over'));
+zone.addEventListener('drop', e=>{e.preventDefault();zone.classList.remove('over');if(e.dataTransfer.files[0])loadImage(e.dataTransfer.files[0])});
+$('fileIn').addEventListener('change', e=>{if(e.target.files[0])loadImage(e.target.files[0])});
+
+async function loadImage(file) {
+  if (!file.type.startsWith('image/')) { toast('Arquivo inválido — use PNG, JPG ou WEBP'); return; }
+
+  zone.style.display = 'none';
+  $('pipeline').style.display = 'block';
+  showLd(true, 'Carregando imagem…', 8);
+
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+  img.src = url;
+  await new Promise(r => img.onload = r);
+
+  S.imgW = img.naturalWidth;
+  S.imgH = img.naturalHeight;
+
+  wkC.width = S.imgW; wkC.height = S.imgH;
+  wkX.drawImage(img, 0, 0);
+
+  const maxW = Math.min(588, window.innerWidth - 32);
+  const maxH = window.innerHeight * 0.56;
+  const ds   = Math.min(1, maxW / S.imgW, maxH / S.imgH);
+  const dW   = Math.round(S.imgW * ds);
+  const dH   = Math.round(S.imgH * ds);
+
+  imgC.width  = S.imgW; imgC.height = S.imgH;
+  selC.width  = S.imgW; selC.height = S.imgH;
+  imgC.style.cssText = `display:block;width:${dW}px;height:${dH}px;max-width:100%`;
+  selC.style.cssText = `position:absolute;top:0;left:0;width:${dW}px;height:${dH}px;touch-action:none;cursor:crosshair`;
+
+  iX.drawImage(img, 0, 0);
+  $('imgBadge').textContent = `${S.imgW} × ${S.imgH} px`;
+
+  showLd(true, 'Detectando pixels da forma…', 40);
+  await sleep(20);
+
+  const res = await detectFull();
+  S.fullPixCount   = res.pixCount;
+  S.fullBbox       = res.bbox;
+  S.mask           = res.mask;
+  S.hasAlpha       = res.hasAlpha;
+  S.activePixCount = res.pixCount;
+  S.activeBbox     = res.bbox;
+  S.loaded         = true;
+
+  showLd(true, 'Traçando contorno…', 80);
+  await sleep(20);
+
+  // Extrair contorno para animação
+  S.contourPoints = extractContourPoints(S.mask, 0, 0, S.imgW, S.imgH);
+
+  showLd(false);
+  redrawOverlay();
+  initDrag();
+
+  if (res.pixCount > 0) {
+    $('detectPx').textContent  = res.pixCount.toLocaleString('pt-BR');
+    $('detectNote').textContent = res.bbox ? `bbox ${res.bbox.w}×${res.bbox.h}px` : '';
+    $('detectPill').classList.add('show');
+    showQualityAlert(res.hasAlpha);
+    toast(`${res.pixCount.toLocaleString('pt-BR')} pixels detectados na forma`);
+  } else {
+    showQualityAlert(false, true);
+    toast('Nenhum pixel detectado — use PNG com fundo transparente');
+  }
+}
+
+// ── DETECÇÃO DE PIXELS ──────────────────────────────────────────
+async function detectFull() {
+  const W = S.imgW, H = S.imgH, N = W * H;
+  const data = wkX.getImageData(0, 0, W, H).data;
+  const mask = new Uint8Array(N);
+
+  // Verificar se tem canal alfa real
+  let hasAlpha = false;
+  const step0 = Math.max(1, Math.floor(N / 60000));
+  for (let i = 0; i < N; i += step0) {
+    if (data[i*4+3] < 245) { hasAlpha = true; break; }
+  }
+
+  if (hasAlpha) {
+    // PNG transparente: leitura direta do alfa
+    for (let i = 0; i < N; i++) mask[i] = data[i*4+3] > 20 ? 1 : 0;
+
+  } else {
+    // Sem alfa: detectar fundo por distância à cor de fundo predominante nas bordas
+    // + flood-fill + fechamento morfológico para preencher buracos internos
+
+    // 1. Amostrar cor de fundo nas bordas (média das 3 bordas)
+    let sr=0,sg=0,sb=0,sc=0;
+    for(let x=0;x<W;x++){
+      let i=(0*W+x)*4;   sr+=data[i];sg+=data[i+1];sb+=data[i+2];sc++;
+      i=((H-1)*W+x)*4;  sr+=data[i];sg+=data[i+1];sb+=data[i+2];sc++;
+    }
+    for(let y=1;y<H-1;y++){
+      let i=(y*W+0)*4;   sr+=data[i];sg+=data[i+1];sb+=data[i+2];sc++;
+      i=(y*W+(W-1))*4;  sr+=data[i];sg+=data[i+1];sb+=data[i+2];sc++;
+    }
+    const bgR=sr/sc, bgG=sg/sc, bgB=sb/sc;
+
+    // 2. Calcular tolerância adaptativa: stddev das bordas
+    let vr=0,vg=0,vb=0;
+    for(let x=0;x<W;x++){
+      let i=(0*W+x)*4;   vr+=(data[i]-bgR)**2;vg+=(data[i+1]-bgG)**2;vb+=(data[i+2]-bgB)**2;
+      i=((H-1)*W+x)*4;  vr+=(data[i]-bgR)**2;vg+=(data[i+1]-bgG)**2;vb+=(data[i+2]-bgB)**2;
+    }
+    const stdDev = Math.sqrt((vr+vg+vb)/(3*sc));
+    // Tolerância: 2.5× stddev, mínimo 18, máximo 55
+    const TOL = Math.min(55, Math.max(18, stdDev * 2.5));
+
+    // 3. Marcar pixels "candidatos ao fundo" (próximos à cor de fundo)
+    const bgCandidate = new Uint8Array(N);
+    for(let i=0;i<N;i++){
+      const dr=data[i*4]-bgR, dg=data[i*4+1]-bgG, db=data[i*4+2]-bgB;
+      const d = Math.sqrt((dr*dr+dg*dg+db*db)/3);
+      if(d < TOL) bgCandidate[i]=1;
+    }
+
+    // 4. Flood-fill do fundo a partir das bordas (conectado)
+    const visited = new Uint8Array(N);
+    const q = [];
+    const push = (x,y) => {
+      const i=y*W+x;
+      if(!visited[i] && bgCandidate[i]){ visited[i]=1; q.push(i); }
+    };
+    for(let x=0;x<W;x++){ push(x,0); push(x,H-1); }
+    for(let y=1;y<H-1;y++){ push(0,y); push(W-1,y); }
+
+    let proc=0, tick=Math.max(1,Math.floor(N/10));
+    let qi=0;
+    while(qi < q.length){
+      const idx=q[qi++];
+      const x=idx%W, y=Math.floor(idx/W);
+      if(x>0)   push(x-1,y);
+      if(x<W-1) push(x+1,y);
+      if(y>0)   push(x,y-1);
+      if(y<H-1) push(x,y+1);
+      if(++proc%tick===0) await sleep(0);
+    }
+
+    // 5. Foreground inicial = não visitado pelo flood-fill
+    for(let i=0;i<N;i++) mask[i] = visited[i] ? 0 : 1;
+
+    // 6. Fechamento morfológico: dilatar → fill holes → erodir
+    // Isso fecha buracos brancos internos (ex: olhos, espaços entre braços)
+    const R = Math.max(2, Math.round(Math.min(W,H) * 0.012)); // raio ~1.2% da menor dimensão
+
+    // Dilatar
+    const dilated = new Uint8Array(N);
+    for(let y=0;y<H;y++) for(let x=0;x<W;x++){
+      if(mask[y*W+x]){ // se fg, marcar vizinhos no raio
+        const y0=Math.max(0,y-R),y1=Math.min(H-1,y+R);
+        const x0=Math.max(0,x-R),x1=Math.min(W-1,x+R);
+        for(let ny=y0;ny<=y1;ny++) for(let nx=x0;nx<=x1;nx++)
+          dilated[ny*W+nx]=1;
+      }
+    }
+
+    // Fill holes: flood-fill do FUNDO no mapa dilatado
+    const vis2 = new Uint8Array(N);
+    const q2=[];
+    const push2=(x,y)=>{ const i=y*W+x; if(!vis2[i]&&!dilated[i]){vis2[i]=1;q2.push(i);} };
+    for(let x=0;x<W;x++){ push2(x,0); push2(x,H-1); }
+    for(let y=1;y<H-1;y++){ push2(0,y); push2(W-1,y); }
+    let qi2=0;
+    while(qi2<q2.length){
+      const idx=q2[qi2++], x=idx%W, y=Math.floor(idx/W);
+      if(x>0)push2(x-1,y); if(x<W-1)push2(x+1,y);
+      if(y>0)push2(x,y-1); if(y<H-1)push2(x,y+1);
+    }
+    // Preenchido = dilated OU não é fundo externo
+    const filled = new Uint8Array(N);
+    for(let i=0;i<N;i++) filled[i] = (dilated[i] || !vis2[i]) ? 1 : 0;
+
+    // Erodir de volta (restaurar tamanho original aproximado)
+    for(let y=0;y<H;y++) for(let x=0;x<W;x++){
+      if(!filled[y*W+x]) continue;
+      // Verificar se todos os pixels no raio são preenchidos
+      let ok=true;
+      const y0=Math.max(0,y-R),y1=Math.min(H-1,y+R);
+      const x0=Math.max(0,x-R),x1=Math.min(W-1,x+R);
+      for(let ny=y0;ny<=y1&&ok;ny++) for(let nx=x0;nx<=x1&&ok;nx++)
+        if(!filled[ny*W+nx]) ok=false;
+      if(ok) mask[y*W+x]=1;
+      else   mask[y*W+x]=0; // borda da erosão: manter se já era fg original
+    }
+
+    // Garantir que pixels originalmente fg (não fundo) permaneçam
+    for(let i=0;i<N;i++){
+      if(filled[i] && !visited[i]) mask[i]=1;
+    }
+  }
+
+  const r = countMask(mask, 0, 0, S.imgW, S.imgH);
+  return { pixCount:r.count, bbox:r.bbox, mask, hasAlpha };
+}
+
+function countMask(mask, rx0, ry0, rw, rh) {
+  const W=S.imgW, rx1=rx0+rw, ry1=ry0+rh;
+  let count=0, x0=rx1, y0=ry1, x1=rx0-1, y1=ry0-1;
+  for(let y=ry0;y<ry1;y++) for(let x=rx0;x<rx1;x++){
+    if(!mask[y*W+x])continue;
+    count++;
+    if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y;
+  }
+  const ok = count>0 && x1>=x0 && y1>=y0;
+  return { count, bbox: ok ? {x0,y0,x1,y1,w:x1-x0+1,h:y1-y0+1} : null };
+}
+
+// ── EXTRAÇÃO DO CONTORNO (marching squares simplificado) ─────────
+// Retorna array de pontos {x,y} ordenados ao longo do contorno
+function extractContourPoints(mask, ox, oy, rw, rh) {
+  const W = S.imgW;
+  // Encontrar ponto de início: varredura da esquerda, de cima pra baixo
+  let startX = -1, startY = -1;
+  outer:
+  for (let y = oy; y < oy + rh; y++) {
+    for (let x = ox; x < ox + rw; x++) {
+      if (mask[y * W + x]) { startX = x; startY = y; break outer; }
+    }
+  }
+  if (startX < 0) return [];
+
+  // Moore neighborhood contour tracing (square tracing algorithm)
+  const pts = [];
+  const maxPts = 200000;
+  const dirs = [
+    [0,-1],[1,-1],[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1]
+  ];
+
+  function isFg(x, y) {
+    if (x < ox || x >= ox+rw || y < oy || y >= oy+rh) return false;
+    return mask[y * W + x] === 1;
+  }
+
+  // Encontrar direção inicial do background
+  let cx = startX, cy = startY;
+  let prevBgX = startX - 1, prevBgY = startY;
+  let dirIdx = 0;
+  // Calcular direção do background para o foreground
+  const entryDX = startX - prevBgX, entryDY = startY - prevBgY;
+  for (let d = 0; d < 8; d++) {
+    if (dirs[d][0] === -entryDX && dirs[d][1] === -entryDY) {
+      dirIdx = (d + 5) % 8; // backtrack
+      break;
+    }
+  }
+
+  let steps = 0;
+  do {
+    pts.push({ x: cx, y: cy });
+    // Tentar girar horário a partir da direção anterior invertida
+    let found = false;
+    for (let i = 0; i < 8; i++) {
+      const di = (dirIdx + i) % 8;
+      const nx = cx + dirs[di][0], ny = cy + dirs[di][1];
+      if (isFg(nx, ny)) {
+        // encontrou próximo pixel de borda
+        prevBgX = cx + dirs[(di + 7) % 8][0];
+        prevBgY = cy + dirs[(di + 7) % 8][1];
+        dirIdx = (di + 6) % 8; // partindo do bg, vira -2 para Moore
+        cx = nx; cy = ny;
+        found = true;
+        break;
+      }
+    }
+    if (!found) break;
+    if (++steps > maxPts) break;
+  } while (!(cx === startX && cy === startY));
+
+  // Sub-amostrar se muitos pontos (para animação fluida mas não lenta)
+  const maxDisplay = 3000;
+  if (pts.length > maxDisplay) {
+    const step = Math.ceil(pts.length / maxDisplay);
+    return pts.filter((_, i) => i % step === 0);
+  }
+  return pts;
+}
+
+// ── OVERLAY (exibe bbox/sel na imagem) ─────────────────────────
+function redrawOverlay() {
+  sX.clearRect(0, 0, S.imgW, S.imgH);
+  const bb = S.activeBbox;
+  if (!bb) return;
+
+  // escurecer fora do bbox
+  sX.fillStyle = 'rgba(0,0,0,.55)';
+  sX.fillRect(0, 0, S.imgW, bb.y0);
+  sX.fillRect(0, bb.y1+1, S.imgW, S.imgH - bb.y1 - 1);
+  sX.fillRect(0, bb.y0, bb.x0, bb.h);
+  sX.fillRect(bb.x1+1, bb.y0, S.imgW - bb.x1 - 1, bb.h);
+
+  const lw = Math.max(2, Math.round(Math.max(S.imgW, S.imgH) * .003));
+
+  // Desenhar contorno da forma sobre a imagem (pontos)
+  if (S.contourPoints.length > 2) {
+    const pts = S.contourPoints;
+    sX.beginPath();
+    sX.moveTo(pts[0].x, pts[0].y);
+    for (let i = 1; i < pts.length; i++) sX.lineTo(pts[i].x, pts[i].y);
+    sX.closePath();
+    sX.strokeStyle = S.sel ? '#00D97E' : '#00E5FF';
+    sX.lineWidth = lw;
+    sX.setLineDash([]);
+    sX.stroke();
+  } else {
+    // fallback: bbox
+    sX.strokeStyle = S.sel ? '#00D97E' : '#00E5FF';
+    sX.lineWidth = lw;
+    sX.strokeRect(bb.x0, bb.y0, bb.w, bb.h);
+  }
+
+  // Cantos
+  const cs = Math.min(bb.w, bb.h) * .09;
+  sX.strokeStyle = '#fff';
+  sX.lineWidth = lw + 1;
+  [[bb.x0,bb.y0,1,1],[bb.x1,bb.y0,-1,1],[bb.x0,bb.y1,1,-1],[bb.x1,bb.y1,-1,-1]].forEach(([cx,cy,dx,dy])=>{
+    sX.beginPath();
+    sX.moveTo(cx+dx*cs, cy); sX.lineTo(cx, cy); sX.lineTo(cx, cy+dy*cs);
+    sX.stroke();
+  });
+
+  // Label
+  const fs  = Math.max(10, Math.round(Math.min(S.imgW,S.imgH) * .022));
+  const lbl = `${S.activePixCount.toLocaleString('pt-BR')} px`;
+  sX.font   = `700 ${fs}px 'Space Grotesk',sans-serif`;
+  const lw2 = sX.measureText(lbl).width + 14;
+  const lt  = Math.max(0, bb.y0 - fs*2.2);
+  sX.fillStyle = S.sel ? '#00D97E' : '#00E5FF';
+  sX.fillRect(bb.x0, lt, lw2, fs*2.2);
+  sX.fillStyle = '#070910';
+  sX.fillText(lbl, bb.x0+7, lt + fs*1.5);
+}
+
+// ── ANIMAÇÃO DO CONTORNO ────────────────────────────────────────
+let contourAnimId = null;
+
+function showContourAnimation(onDone) {
+  const overlay = $('contourOverlay');
+  overlay.classList.add('show');
+  $('coDismiss').style.display = 'none';
+  $('coStatus').textContent = 'Rastreando silhueta…';
+
+  const pts = S.contourPoints;
+  if (!pts || pts.length === 0) {
+    $('coStatus').textContent = 'Contorno não disponível';
+    $('coDismiss').style.display = 'block';
+    if (onDone) setTimeout(onDone, 400);
+    return;
+  }
+
+  // Setup canvas
+  const bb = S.activeBbox;
+  if (!bb) { overlay.classList.remove('show'); if (onDone) onDone(); return; }
+
+  const margin = Math.max(20, Math.round(Math.min(bb.w, bb.h) * .05));
+  const srcW = bb.w + margin*2, srcH = bb.h + margin*2;
+
+  const maxW = Math.min(520, window.innerWidth * .9);
+  const maxH = window.innerHeight * .6;
+  const scale = Math.min(1, maxW / srcW, maxH / srcH);
+  const dispW = Math.round(srcW * scale), dispH = Math.round(srcH * scale);
+
+  coC.width  = srcW; coC.height = srcH;
+  coC.style.cssText = `display:block;width:${dispW}px;height:${dispH}px`;
+
+  const ctx = coC.getContext('2d');
+
+  // Offset de origem para recorte
+  const ox = bb.x0 - margin, oy = bb.y0 - margin;
+
+  // Desenhar imagem recortada no fundo (escurecida)
+  ctx.drawImage(imgC, ox, oy, srcW, srcH, 0, 0, srcW, srcH);
+  ctx.fillStyle = 'rgba(7,9,16,.72)';
+  ctx.fillRect(0, 0, srcW, srcH);
+
+  // Normalizar pontos para o espaço do canvas cortado
+  const npts = pts.map(p => ({ x: p.x - ox, y: p.y - oy }));
+
+  let progress = 0;
+  const totalSteps = npts.length;
+  const FPS = 60;
+  // Velocidade: percorrer o contorno em ~1.8 segundos
+  const stepsPerFrame = Math.max(1, Math.ceil(totalSteps / (FPS * 1.8)));
+
+  function animate() {
+    ctx.clearRect(0, 0, srcW, srcH);
+    // Fundo com imagem escurecida
+    ctx.drawImage(imgC, ox, oy, srcW, srcH, 0, 0, srcW, srcH);
+    ctx.fillStyle = 'rgba(7,9,16,.68)';
+    ctx.fillRect(0, 0, srcW, srcH);
+
+    const end = Math.min(progress, totalSteps);
+
+    // Linha traçada (já percorrida)
+    if (end > 1) {
+      ctx.beginPath();
+      ctx.moveTo(npts[0].x, npts[0].y);
+      for (let i = 1; i < end; i++) ctx.lineTo(npts[i].x, npts[i].y);
+      ctx.strokeStyle = '#00E5FF';
+      ctx.lineWidth   = Math.max(1.5, srcW * .003);
+      ctx.setLineDash([]);
+      ctx.stroke();
+    }
+
+    // Ponto de frente (cabeça)
+    if (end > 0 && end <= totalSteps) {
+      const hp = npts[end - 1];
+      const glowR = Math.max(4, srcW * .012);
+      const grd = ctx.createRadialGradient(hp.x, hp.y, 0, hp.x, hp.y, glowR * 2);
+      grd.addColorStop(0, 'rgba(0,229,255,1)');
+      grd.addColorStop(.4, 'rgba(0,229,255,.6)');
+      grd.addColorStop(1, 'rgba(0,229,255,0)');
+      ctx.beginPath();
+      ctx.arc(hp.x, hp.y, glowR * 2, 0, Math.PI * 2);
+      ctx.fillStyle = grd;
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(hp.x, hp.y, glowR * .5, 0, Math.PI * 2);
+      ctx.fillStyle = '#fff';
+      ctx.fill();
+    }
+
+    const pct = Math.round((end / totalSteps) * 100);
+    $('coStatus').textContent = end < totalSteps
+      ? `Rastreando silhueta… ${pct}%`
+      : '✦ Contorno completo';
+
+    if (end < totalSteps) {
+      progress += stepsPerFrame;
+      contourAnimId = requestAnimationFrame(animate);
+    } else {
+      // Fechar contorno
+      ctx.beginPath();
+      ctx.moveTo(npts[0].x, npts[0].y);
+      for (let i = 1; i < totalSteps; i++) ctx.lineTo(npts[i].x, npts[i].y);
+      ctx.closePath();
+      ctx.strokeStyle = '#00E5FF';
+      ctx.lineWidth   = Math.max(1.5, srcW * .003);
+      ctx.stroke();
+
+      // Fill sutil
+      ctx.beginPath();
+      ctx.moveTo(npts[0].x, npts[0].y);
+      for (let i = 1; i < totalSteps; i++) ctx.lineTo(npts[i].x, npts[i].y);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(0,229,255,.07)';
+      ctx.fill();
+
+      $('coDismiss').style.display = 'block';
+      if (onDone) setTimeout(onDone, 400);
+    }
+  }
+
+  if (contourAnimId) cancelAnimationFrame(contourAnimId);
+  progress = 0;
+  animate();
+}
+
+function dismissContour() {
+  $('contourOverlay').classList.remove('show');
+  if (contourAnimId) cancelAnimationFrame(contourAnimId);
+}
+
+// ── DRAG (seleção manual) ────────────────────────────────────────
+function initDrag() {
+  selC.onpointerdown   = onPD;
+  selC.onpointermove   = onPM;
+  selC.onpointerup     = onPU;
+  selC.onpointercancel = () => { S.drag.on = false; S.drag.tx = null; redrawOverlay(); };
+}
+
+function onPD(e) {
+  e.preventDefault();
+  selC.setPointerCapture(e.pointerId);
+  const [x, y] = toImg(e);
+  S.drag = { on: true, sx: x, sy: y, tx: null };
+}
+
+function onPM(e) {
+  if (!S.drag.on) return;
+  e.preventDefault();
+  const [x, y] = toImg(e);
+  const x0 = Math.min(S.drag.sx, x), y0 = Math.min(S.drag.sy, y);
+  const w  = Math.abs(x - S.drag.sx),  h  = Math.abs(y - S.drag.sy);
+  if (w < 4 || h < 4) return;
+  sX.clearRect(0, 0, S.imgW, S.imgH);
+  sX.fillStyle = 'rgba(0,0,0,.42)';
+  sX.fillRect(0, 0, S.imgW, S.imgH);
+  sX.clearRect(x0, y0, w, h);
+  const lw = Math.max(2, Math.round(Math.max(S.imgW,S.imgH)*.003));
+  sX.strokeStyle = '#00D97E'; sX.lineWidth = lw;
+  sX.setLineDash([8, 5]); sX.strokeRect(x0, y0, w, h); sX.setLineDash([]);
+  S.drag.tx = { x0, y0, x1:x0+w, y1:y0+h, w, h };
+}
+
+function onPU(e) {
+  if (!S.drag.on) return;
+  S.drag.on = false;
+  const tmp = S.drag.tx;
+  S.drag.tx = null;
+  if (!tmp || tmp.w < 12 || tmp.h < 12) { redrawOverlay(); return; }
+
+  const {count, bbox} = countMask(S.mask, tmp.x0, tmp.y0, tmp.w, tmp.h);
+  S.sel            = bbox || tmp;
+  S.activeBbox     = S.sel;
+  S.activePixCount = count;
+
+  // Re-extrair contorno da região selecionada
+  S.contourPoints = extractContourPoints(S.mask, tmp.x0, tmp.y0, tmp.w, tmp.h);
+
+  $('detectPx').textContent   = count.toLocaleString('pt-BR');
+  $('detectNote').textContent = 'seleção manual';
+  $('selPill').textContent    = `${S.sel.w} × ${S.sel.h} px`;
+  $('selPxPill').textContent  = `${count.toLocaleString('pt-BR')} px`;
+  $('selActions').classList.add('show');
+
+  redrawOverlay();
+  clearResult();
+  toast(`Seleção: ${count.toLocaleString('pt-BR')} pixels`);
+}
+
+function toImg(e) {
+  const r  = selC.getBoundingClientRect();
+  const cx = clamp((e.clientX - r.left) / r.width  * S.imgW, 0, S.imgW);
+  const cy = clamp((e.clientY - r.top)  / r.height * S.imgH, 0, S.imgH);
+  return [Math.round(cx), Math.round(cy)];
+}
+
+$('clearSelBtn').onclick = () => {
+  S.sel            = null;
+  S.activeBbox     = S.fullBbox;
+  S.activePixCount = S.fullPixCount;
+  S.contourPoints  = extractContourPoints(S.mask, 0, 0, S.imgW, S.imgH);
+  $('detectPx').textContent   = S.fullPixCount.toLocaleString('pt-BR');
+  $('detectNote').textContent = S.fullBbox ? `bbox ${S.fullBbox.w}×${S.fullBbox.h}px` : '';
+  $('selActions').classList.remove('show');
+  redrawOverlay();
+  clearResult();
+  toast('Seleção removida');
+};
+
+// ── MODO DE ENTRADA ──────────────────────────────────────────────
+function setMode(m) {
+  S.mode = m;
+  ['height','width','both'].forEach(id => {
+    $('tab' + id[0].toUpperCase() + id.slice(1)).classList.toggle('on', id === m);
+  });
+  const a = $('inputsArea');
+  if (m === 'height') {
+    a.innerHTML = `<div class="inp-field"><label>Altura de impressão</label><div class="inp-wrap"><input type="number" id="inpH" placeholder="ex: 50" min="0.1" step="0.1" inputmode="decimal"><div class="inp-unit">cm</div></div></div>`;
+  } else if (m === 'width') {
+    a.innerHTML = `<div class="inp-field"><label>Largura de impressão</label><div class="inp-wrap"><input type="number" id="inpW" placeholder="ex: 30" min="0.1" step="0.1" inputmode="decimal"><div class="inp-unit">cm</div></div></div>`;
+  } else {
+    a.innerHTML = `<div class="inputs-row"><div class="inp-field"><label>Largura</label><div class="inp-wrap"><input type="number" id="inpW" placeholder="100" min="0.1" step="0.1" inputmode="decimal"><div class="inp-unit">cm</div></div></div><div class="inp-sep">×</div><div class="inp-field"><label>Altura</label><div class="inp-wrap"><input type="number" id="inpH" placeholder="200" min="0.1" step="0.1" inputmode="decimal"><div class="inp-unit">cm</div></div></div></div>`;
+  }
+}
+
+// ── PRESETS ──────────────────────────────────────────────────────
+document.querySelectorAll('.preset').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.preset').forEach(b => b.classList.remove('on'));
+    btn.classList.add('on');
+    const pw = parseFloat(btn.dataset.w), ph = parseFloat(btn.dataset.h);
+    if (ph > 0) { setMode('both'); $('inpW').value = pw; $('inpH').value = ph; }
+    else { setMode('height'); $('inpH').value = pw; }
+  });
+});
+
+// ── CALCULAR ─────────────────────────────────────────────────────
+function runCalc() {
+  if (!S.loaded) { toast('Carregue uma imagem primeiro'); return; }
+  const bb = S.activeBbox;
+  if (!bb) { toast('Nenhuma área detectada'); return; }
+
+  const bW = bb.w, bH = bb.h, npx = S.activePixCount;
+  let k, pW, pH;
+
+  if (S.mode === 'height') {
+    const hv = parseFloat(($('inpH') || {}).value);
+    if (!hv || hv <= 0) { toast('Digite uma altura válida'); return; }
+    k = hv / bH; pH = hv; pW = bW * k;
+  } else if (S.mode === 'width') {
+    const wv = parseFloat(($('inpW') || {}).value);
+    if (!wv || wv <= 0) { toast('Digite uma largura válida'); return; }
+    k = wv / bW; pW = wv; pH = bH * k;
+  } else {
+    const wv = parseFloat(($('inpW') || {}).value);
+    const hv = parseFloat(($('inpH') || {}).value);
+    if (!wv || wv <= 0 || !hv || hv <= 0) { toast('Digite largura e altura'); return; }
+    k = Math.min(wv / bW, hv / bH);
+    pW = bW * k; pH = bH * k;
+  }
+
+  const k2    = k * k;
+  const aReal = npx * k2;
+  const aBbox = pW * pH;
+  const cov   = aBbox > 0 ? (aReal / aBbox * 100).toFixed(1) : '—';
+
+  const fmtBig = a => {
+    const m = a >= 10000;
+    return `${m ? (a/10000).toFixed(4) : a.toFixed(2)}<span class="rp-col-unit"> ${m?'m²':'cm²'}</span>`;
+  };
+  const isM = aReal >= 10000;
+
+  // Preparar resultado
+  const resultData = { aReal, aBbox, pW, pH, npx, k, k2, bW, bH, cov, isM };
+
+  // Mostrar animação do contorno primeiro, depois revelar resultado
+  showContourAnimation(() => {
+    showResult(resultData);
+  });
+}
+
+function showResult({ aReal, aBbox, pW, pH, npx, k, k2, bW, bH, cov, isM }) {
+  const fmtBig = a => {
+    const m = a >= 10000;
+    return `${m ? (a/10000).toFixed(4) : a.toFixed(2)}<span class="rp-col-unit"> ${m?'m²':'cm²'}</span>`;
+  };
+
+  $('rpMainVal').textContent   = isM ? (aReal/10000).toFixed(4) : aReal.toFixed(2);
+  $('rpMainUnit').textContent  = isM ? 'm²' : 'cm²';
+  $('rpSub').textContent       = `${pW.toFixed(2)} × ${pH.toFixed(2)} cm  ·  ${npx.toLocaleString('pt-BR')} px  ·  k = ${k.toFixed(6)} cm/px`;
+  $('rpReal').innerHTML        = fmtBig(aReal);
+  $('rpBbox').innerHTML        = fmtBig(aBbox);
+  $('rpPx').textContent        = npx.toLocaleString('pt-BR') + ' px';
+  $('rpDim').textContent       = `${pW.toFixed(2)} × ${pH.toFixed(2)} cm`;
+  $('rpK').textContent         = k.toFixed(6) + ' cm/px';
+  $('rpW').textContent         = pW.toFixed(4) + ' cm';
+  $('rpH').textContent         = pH.toFixed(4) + ' cm';
+  $('rpCov').textContent       = cov + '%';
+
+  const conf = getConf(S.hasAlpha, parseFloat(cov));
+  $('confScore').textContent     = conf.score + '%';
+  $('confScore').style.color     = conf.color;
+  $('confFill').style.width      = conf.score + '%';
+  $('confFill').style.background = conf.color;
+  $('confDesc').textContent      = conf.desc;
+
+  const ref = S.mode==='height' ? `${pH.toFixed(2)} cm ÷ ${bH} px`
+            : S.mode==='width'  ? `${pW.toFixed(2)} cm ÷ ${bW} px`
+            : `min(${pW.toFixed(2)}/${bW}, ${pH.toFixed(2)}/${bH})`;
+  $('codeBlock').innerHTML =
+    `<span class="cc">// 1. Constante de escala</span>\n`+
+    `<span class="cv">k</span> <span class="co">= ${ref} =</span> <span class="cr">${k.toFixed(8)} cm/px</span>\n\n`+
+    `<span class="cc">// 2. Área de 1 pixel em cm²</span>\n`+
+    `<span class="cv">k²</span> <span class="co">= ${k.toFixed(6)}² =</span> <span class="cr">${k2.toFixed(10)} cm²/px</span>\n\n`+
+    `<span class="cc">// 3. Área real (contorno da forma)</span>\n`+
+    `<span class="cv">A_real</span> <span class="co">= ${npx.toLocaleString('pt-BR')} × ${k2.toFixed(10)} =</span> <span class="cr">${aReal.toFixed(6)} cm²</span>\n\n`+
+    `<span class="cc">// 4. Área do retângulo impresso (referência)</span>\n`+
+    `<span class="cv">A_ret</span> <span class="co">= ${pW.toFixed(4)} × ${pH.toFixed(4)} =</span> <span class="cr">${aBbox.toFixed(6)} cm²</span>`;
+
+  $('f1').textContent = k.toFixed(10) + ' cm/px';
+  $('f2').textContent = k2.toFixed(12) + ' cm²/px';
+  $('f3').textContent = npx.toLocaleString('pt-BR') + ' pixels';
+  $('f4').textContent = aReal.toFixed(6) + ' cm²';
+  $('f5').textContent = `${bW} × ${bH} px`;
+  $('f6').textContent = aBbox.toFixed(6) + ' cm²';
+
+  $('resultSection').style.display = 'block';
+  setTimeout(() => $('resultSection').scrollIntoView({ behavior:'smooth', block:'nearest' }), 200);
+  toast('Área do contorno calculada');
+}
+
+// ── QUALIDADE ────────────────────────────────────────────────────
+function showQualityAlert(hasAlpha, noPixels) {
+  const qa = $('qualityAlert'), t = $('qaTitle'), b = $('qaBody');
+  qa.classList.add('show');
+  if (noPixels) {
+    qa.className = 'alert-strip show danger';
+    t.textContent = 'Nenhum pixel detectado';
+    b.innerHTML   = 'Não foi possível identificar a arte. Use PNG com fundo transparente.';
+    return;
+  }
+  if (hasAlpha) {
+    qa.className = 'alert-strip show success';
+    t.textContent = '✔ Detecção exata — PNG com canal alfa';
+    b.innerHTML   = 'Contorno detectado pixel a pixel via canal de transparência. Ideal para orçamento e produção.';
+  } else {
+    qa.className = 'alert-strip show warning';
+    t.textContent = '⚠ Detecção estimada — imagem sem transparência';
+    b.innerHTML   = '<ul><li>Fundo estimado pelas bordas (flood-fill). Pode ter margem de erro em artes complexas.</li><li><strong>Recomendado:</strong> use PNG com fundo transparente para máxima precisão.</li></ul>';
+  }
+}
+
+function getConf(hasAlpha, cov) {
+  if (hasAlpha) {
+    const s = cov > 99 ? 90 : 96;
+    return { score:s, color:'#00D97E', desc:`Alta precisão — canal alfa direto. ${s===90?'Cobertura muito alta: verifique se há fundo real.':'Contagem exata pixel a pixel.'}` };
+  }
+  let s = 55;
+  if (cov > 95 || cov < 5) s = 32;
+  else if (cov >= 20 && cov <= 85) s = 62;
+  if (s >= 58) return { score:s, color:'#FFAB00', desc:'Precisão moderada — estimativa por cor de fundo. Use PNG transparente para garantir.' };
+  return { score:s, color:'#FF4D4D', desc:'Precisão baixa — detecção incerta. Use PNG com fundo transparente.' };
+}
+
+// ── UTILS ────────────────────────────────────────────────────────
+function pxCol(d,x,y,W){const i=(y*W+x)*4;return[d[i],d[i+1],d[i+2]];}
+function colDist([r1,g1,b1],[r2,g2,b2]){const a=r1-r2,c=g1-g2,f=b1-b2;return Math.sqrt(.299*a*a+.587*c*c+.114*f*f);}
+function nearCol(list,c){let b=list[0],bd=Infinity;for(const s of list){const d=colDist(s,c);if(d<bd){bd=d;b=s;}}return b;}
+function clamp(v,mn,mx){return Math.min(mx,Math.max(mn,v));}
+function showLd(on,msg,pct){$('ld').classList.toggle('show',on);if(on){$('ldMsg').textContent=msg;$('ldFill').style.width=pct+'%';}}
+function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),3200);}
+function clearResult(){$('resultSection').style.display='none';}
+
+function resetAll(){
+  clearResult();
+  zone.style.display='';
+  $('pipeline').style.display='none';
+  $('detectPill').classList.remove('show');
+  $('qualityAlert').classList.remove('show');
+  $('selActions').classList.remove('show');
+  $('fileIn').value='';
+  if (contourAnimId) cancelAnimationFrame(contourAnimId);
+  $('contourOverlay').classList.remove('show');
+  selC.onpointerdown=selC.onpointermove=selC.onpointerup=selC.onpointercancel=null;
+  S={loaded:false,imgW:0,imgH:0,fullPixCount:0,fullBbox:null,sel:null,activePixCount:0,activeBbox:null,mask:null,hasAlpha:false,mode:S.mode,contourPoints:[],drag:{on:false,sx:0,sy:0,tx:null}};
+}
+
+// Init
+setMode('height');
+</script>
+</body>
+</html>
